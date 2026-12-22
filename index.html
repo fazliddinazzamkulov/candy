@@ -82,7 +82,7 @@ html,body{margin:0;height:100%;background:#2A1E1A;overflow:hidden;font-family:In
 .card::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:repeating-linear-gradient(135deg,var(--red) 0 22px,var(--bg) 22px 44px)}
 @keyframes pop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
 .prize{display:flex;align-items:center;gap:36px}
-.prize img{width:360px;max-height:150px;object-fit:contain;filter:drop-shadow(0 14px 20px rgba(120,20,30,.25))}
+.prize img{width:auto;height:auto;max-width:540px;max-height:150px;object-fit:contain;filter:drop-shadow(0 14px 20px rgba(120,20,30,.25))}
 .card .k{font-size:26px;font-weight:600;color:var(--green)}
 .card h2{margin:0;font-family:Unbounded,sans-serif;font-weight:800;font-size:52px}
 .qbox{flex:1;align-self:stretch;background:var(--red);border-radius:36px;padding:36px 56px 44px;display:flex;flex-direction:column;align-items:center;gap:16px}
@@ -135,7 +135,7 @@ html,body{margin:0;height:100%;background:#2A1E1A;overflow:hidden;font-family:In
 {
 const PRIZES = [
   {name:'Kinder Bueno', img:'bueno.webp', egg:false},
-  {name:'Kinder Chocolate', img:'chocolate.webp', egg:false},
+  {name:'Kinder Chocolate', img:'stick.webp', egg:false},
   {name:'Kinder Surprise', img:'surprise.webp', egg:true},
   {name:'Kinder Country', img:'country.webp', egg:false}
 ];
