@@ -66,7 +66,7 @@ html,body{margin:0;height:100%;background:#2A1E1A;overflow:hidden;font-family:In
 #pointer{position:absolute;left:50%;top:398px;margin-left:-38px;width:76px;height:84px;z-index:3;transform-origin:50% 20%}
 #pointer.wiggle{animation:wig .12s ease-in-out}
 @keyframes wig{50%{transform:rotate(-12deg)}}
-#hub{all:unset;position:absolute;left:50%;bottom:-300px;width:460px;height:460px;margin-left:-230px;border-radius:50%;background:var(--red);border:10px solid #FCF8EE;box-shadow:0 0 0 6px var(--red-d);cursor:pointer;z-index:4;display:flex;justify-content:center;padding-top:48px;color:#fff;font-family:Unbounded,sans-serif;font-weight:800;font-size:40px}
+#hub{all:unset;box-sizing:border-box;position:absolute;left:50%;bottom:-370px;width:600px;height:600px;margin-left:-300px;border-radius:50%;background:var(--red);border:10px solid #FCF8EE;box-shadow:0 0 0 6px var(--red-d);cursor:pointer;z-index:4;display:flex;justify-content:center;padding-top:104px;color:#fff;font-family:Unbounded,sans-serif;font-weight:800;font-size:44px}
 #hub:active{transform:scale(.98)}
 #hub:disabled{background:#B85A66;cursor:default}
 #hub:focus-visible{outline:5px solid var(--green);outline-offset:8px}
@@ -78,15 +78,16 @@ html,body{margin:0;height:100%;background:#2A1E1A;overflow:hidden;font-family:In
 <style>
 #overlay{position:absolute;inset:0;background:rgba(31,26,23,.55);display:none;align-items:center;justify-content:center;z-index:10}
 #overlay.show{display:flex}
-.card{width:1180px;background:var(--bg);border-radius:44px;padding:64px;display:flex;flex-direction:column;align-items:center;gap:22px;position:relative;z-index:2;overflow:hidden;animation:pop .5s cubic-bezier(.2,.9,.3,1.25)}
+.card{width:1760px;min-height:960px;background:var(--bg);border-radius:44px;padding:52px 56px 44px;display:flex;flex-direction:column;align-items:center;gap:30px;position:relative;z-index:2;overflow:hidden;animation:pop .5s cubic-bezier(.2,.9,.3,1.25)}
 .card::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:repeating-linear-gradient(135deg,var(--red) 0 22px,var(--bg) 22px 44px)}
 @keyframes pop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
 .prize{display:flex;align-items:center;gap:36px}
-.prize img{width:360px;max-height:220px;object-fit:contain;filter:drop-shadow(0 14px 20px rgba(120,20,30,.25))}
+.prize img{width:360px;max-height:150px;object-fit:contain;filter:drop-shadow(0 14px 20px rgba(120,20,30,.25))}
 .card .k{font-size:26px;font-weight:600;color:var(--green)}
 .card h2{margin:0;font-family:Unbounded,sans-serif;font-weight:800;font-size:52px}
-.qlab{margin-top:14px;font-size:26px;font-weight:700;color:var(--red);background:#FDECEE;padding:8px 22px;border-radius:999px}
-.q{margin:0;font-size:56px;font-weight:700;line-height:1.2;text-align:center;max-width:1040px}
+.qbox{flex:1;align-self:stretch;background:var(--red);border-radius:36px;padding:36px 56px 44px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.qlab{font-size:34px;font-weight:700;color:var(--ink);background:#FFD23F;padding:10px 32px;border-radius:999px}
+.q{margin:auto 0;font-size:120px;font-weight:700;line-height:1.14;text-align:center;color:#fff;max-width:100%;text-wrap:balance;overflow-wrap:break-word}
 #settings{position:absolute;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column;padding:40px 64px;gap:16px}
 #settings.show{display:flex}
 .restart{display:flex;align-items:center;justify-content:space-between;gap:24px;background:#fff;border:2px solid var(--line);border-radius:24px;padding:22px 28px}
@@ -106,8 +107,8 @@ html,body{margin:0;height:100%;background:#2A1E1A;overflow:hidden;font-family:In
 <div id="overlay">
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="pname">
     <div class="prize"><img id="pimg" alt=""><div><div class="k">Жүлде</div><h2 id="pname"></h2></div></div>
-    <div class="qlab" id="qlab">Сұрақ</div>
-    <p class="q" id="qtext"></p>
+    <div class="qbox" id="qbox"><div class="qlab" id="qlab">Сұрақ</div>
+    <p class="q" id="qtext"></p></div>
     <div class="row">
       <button class="btn" id="give">Жауап берді — жүлдені алады</button>
       <button class="btn ghost" id="close">Жабу</button>
@@ -270,6 +271,10 @@ function done(k){
   const cols = ['#D7263D','#1F7A4D','#F2A33A','#FCF8EE'];
   for(let i=0;i<60;i++){ const c = document.createElement('div'); c.className='conf'; c.style.left = Math.random()*1920+'px'; c.style.background = cols[i%4]; c.style.animationDuration = (2.2+Math.random()*2)+'s'; c.style.animationDelay = (Math.random()*.6)+'s'; ov.appendChild(c); }
   ov.classList.add('show'); winSnd();
+  /* largest question size that fits the red panel */
+  const qt = document.getElementById('qtext'), box = document.getElementById('qbox');
+  let fs = 120; qt.style.fontSize = fs + 'px';
+  while(fs > 44 && (qt.offsetHeight > 412 || qt.scrollWidth > box.clientWidth - 112)){ fs -= 4; qt.style.fontSize = fs + 'px'; }
 }
 const closeCard = () => document.getElementById('overlay').classList.remove('show');
 hub.onclick = spin;
