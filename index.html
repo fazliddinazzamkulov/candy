@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Candy Cup 2027 — Тәтті барабан</title>
+<meta name="claude:search" content="A 16:9 New Year prize wheel for a classroom interactive board, in Kazakh. A large half-circle drum rises from the bottom of the screen with chocolate prizes on its sectors; tapping the center spins it, a pointer picks the prize and a big card announces it with confetti. Candles decorate the top. Like a game-show wheel of fortune.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FCF8EE;--ink:#1F1A17;--muted:#5A4F48;--red:#D7263D;--red-d:#A81B2E;--green:#1F7A4D;--green-l:#E7F3EC;--line:#EADFD2}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#2A1E1A;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:var(--bg);overflow:hidden;overflow:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<style>
+#candles{position:absolute;left:0;right:0;top:0;height:210px}
+#candles svg,#candles img{width:100%;height:100%;display:block;object-fit:contain}
+.b0{animation:blink 1.6s steps(1) infinite}
+.b1{animation:blink 1.6s steps(1) infinite .8s}
+@keyframes blink{50%{opacity:.35}}
+</style>
+<div id="candles">
+  <svg viewBox="0 0 1920 210" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <defs>
+      <pattern id="cs" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="28" height="28" fill="#FCF8EE"/><rect width="12" height="28" fill="#D7263D"/></pattern>
+    </defs>
+    <g id="candleRow"></g>
+  </svg>
+</div>
+
+<style>
+.top{position:absolute;left:0;right:0;top:214px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.top h1{margin:0;font-family:Unbounded,sans-serif;font-weight:800;font-size:64px;letter-spacing:-.01em}
+.top h1 span{color:var(--red)}
+.tag{background:var(--green-l);color:var(--green);font-weight:600;font-size:26px;padding:8px 24px;border-radius:999px}
+.tools{position:absolute;right:48px;top:236px;display:flex;gap:14px}
+.icon-btn{width:68px;height:68px;border-radius:20px;border:2px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.hist{position:absolute;left:56px;top:250px;width:300px}
+.hist h2{margin:0 0 12px;font-size:24px;color:var(--muted);font-weight:600}
+.hist ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.hist li{font-size:22px;font-weight:700;background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 14px;display:flex;align-items:center;gap:12px}
+.hist li img{width:70px;height:40px;object-fit:contain}
+.hist li b{margin-left:auto;font-family:Unbounded,sans-serif;font-size:26px;color:var(--red)}
+.hist li.out{opacity:.4}
+</style>
+<div class="top">
+  <h1>Candy Cup <span>2027</span></h1>
+  <div class="tag">Тәтті барабан</div>
+</div>
+<div class="hist"><h2>Қалған жүлделер</h2><ol id="left"></ol></div>
+<div class="tools">
+  <button class="icon-btn" id="btnFull" aria-label="Толық экран"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button class="icon-btn" id="btnSet" aria-label="Баптаулар"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>
+  <button class="icon-btn" id="btnSound" aria-label="Дыбыс"><svg id="sndIcon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+</div>
+
+<style>
+#wheelWrap{position:absolute;left:50%;top:430px;width:1440px;height:1440px;margin-left:-720px}
+#wheel{width:100%;height:100%;display:block}
+#pointer{position:absolute;left:50%;top:398px;margin-left:-38px;width:76px;height:84px;z-index:3;transform-origin:50% 20%}
+#pointer.wiggle{animation:wig .12s ease-in-out}
+@keyframes wig{50%{transform:rotate(-12deg)}}
+#hub{all:unset;position:absolute;left:50%;bottom:-300px;width:460px;height:460px;margin-left:-230px;border-radius:50%;background:var(--red);border:10px solid #FCF8EE;box-shadow:0 0 0 6px var(--red-d);cursor:pointer;z-index:4;display:flex;justify-content:center;padding-top:48px;color:#fff;font-family:Unbounded,sans-serif;font-weight:800;font-size:40px}
+#hub:active{transform:scale(.98)}
+#hub:disabled{background:#B85A66;cursor:default}
+#hub:focus-visible{outline:5px solid var(--green);outline-offset:8px}
+</style>
+<svg id="pointer" viewBox="0 0 76 84" aria-hidden="true"><path d="M8 6h60L38 78z" fill="#1F7A4D" stroke="#FCF8EE" stroke-width="6" stroke-linejoin="round"/></svg>
+<div id="wheelWrap"><svg id="wheel" viewBox="-720 -720 1440 1440" aria-hidden="true"><g id="rot"></g></svg></div>
+<button id="hub" aria-label="Барабанды айналдыру">Айналдыру</button>
+
+<style>
+#overlay{position:absolute;inset:0;background:rgba(31,26,23,.55);display:none;align-items:center;justify-content:center;z-index:10}
+#overlay.show{display:flex}
+.card{width:1180px;background:var(--bg);border-radius:44px;padding:64px;display:flex;flex-direction:column;align-items:center;gap:22px;position:relative;z-index:2;overflow:hidden;animation:pop .5s cubic-bezier(.2,.9,.3,1.25)}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:repeating-linear-gradient(135deg,var(--red) 0 22px,var(--bg) 22px 44px)}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+.prize{display:flex;align-items:center;gap:36px}
+.prize img{width:360px;max-height:220px;object-fit:contain;filter:drop-shadow(0 14px 20px rgba(120,20,30,.25))}
+.card .k{font-size:26px;font-weight:600;color:var(--green)}
+.card h2{margin:0;font-family:Unbounded,sans-serif;font-weight:800;font-size:52px}
+.qlab{margin-top:14px;font-size:26px;font-weight:700;color:var(--red);background:#FDECEE;padding:8px 22px;border-radius:999px}
+.q{margin:0;font-size:56px;font-weight:700;line-height:1.2;text-align:center;max-width:1040px}
+#settings{position:absolute;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column;padding:40px 64px;gap:16px}
+#settings.show{display:flex}
+.restart{display:flex;align-items:center;justify-content:space-between;gap:24px;background:#fff;border:2px solid var(--line);border-radius:24px;padding:22px 28px}
+.restart b{display:block;font-size:28px}
+.restart span{font-size:22px;color:var(--muted)}
+.btn.green{background:var(--green)}
+.btn.armed{background:var(--red-d)}
+#settings h2{margin:0 0 8px;font-family:Unbounded,sans-serif;font-size:40px}
+.qi{display:flex;align-items:center;gap:16px;font-size:24px;font-weight:700}
+.qi input{flex:1;font:inherit;font-weight:500;font-size:22px;padding:10px 16px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+.row{display:flex;gap:18px;margin-top:10px}
+.btn{all:unset;cursor:pointer;padding:24px 40px;border-radius:999px;font-weight:700;font-size:32px;background:var(--red);color:#fff}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.conf{position:absolute;top:-30px;width:16px;height:26px;border-radius:4px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(1200px) rotate(720deg)}}
+</style>
+<div id="overlay">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="pname">
+    <div class="prize"><img id="pimg" alt=""><div><div class="k">Жүлде</div><h2 id="pname"></h2></div></div>
+    <div class="qlab" id="qlab">Сұрақ</div>
+    <p class="q" id="qtext"></p>
+    <div class="row">
+      <button class="btn" id="give">Жауап берді — жүлдені алады</button>
+      <button class="btn ghost" id="close">Жабу</button>
+    </div>
+  </div>
+</div>
+<div id="settings" role="dialog" aria-modal="true" aria-label="Сұрақтар">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h2>Баптаулар</h2>
+    <button class="btn ghost" id="cancelQ">Жабу</button>
+  </div>
+  <div class="restart">
+    <div><b>Ойынды қайта бастау</b><span>Барлық 10 жүлде барабанға қайта оралады, сұрақтар араласады.</span></div>
+    <button class="btn" id="btnReset">Қайта бастау</button>
+  </div>
+  <h3 style="margin:10px 0 0;font-size:28px">Сұрақтар</h3>
+  <div id="qlist" style="display:flex;flex-direction:column;gap:10px"></div>
+  <div class="row"><button class="btn green" id="saveQ">Сұрақтарды сақтау</button></div>
+</div>
+
+</div>
+
+<script>
+{
+const PRIZES = [
+  {name:'Kinder Bueno', img:'bueno.webp', egg:false},
+  {name:'Kinder Chocolate', img:'chocolate.webp', egg:false},
+  {name:'Kinder Surprise', img:'surprise.webp', egg:true},
+  {name:'Kinder Country', img:'country.webp', egg:false}
+];
+/* 10 sectors: Chocolate x4, Surprise x2, Bueno x2, Country x2 (same kinds never side by side) */
+const ORDER = [1,2,0,1,3,1,2,0,1,3];
+const DEFAULT_Q = [
+  '1 күнге директор болсаң, ең бірінші не істер едің?',
+  'Бір мұғалімнің сабақты түсіндіру мәнерін әзілмен көрсет.',
+  'Қай жануарға ұқсағың келеді?',
+  'Өз есіміңді әндетіп айт.',
+  'Біреуге әдемі комплимент айт.',
+  'Қай мұғалімнің сабағында уақыт тез өтеді?',
+  'Сыныпта кім құпия сақтай алмайды?',
+  'Мектептегі ең әдемі жер қай жер?',
+  'Қай әнді естігенде билегің келеді?',
+  'Бір ай бойы телефонсыз ба, әлде интернетсіз бе?'
+];
+const KEY = 'candycup-wheel-v2';
+const R = 700;
+const stage = document.getElementById('stage');
+const fit = () => { const s = Math.min(innerWidth/1920, innerHeight/1080); stage.style.transform = `translate(-50%,-50%) scale(${s})`; };
+addEventListener('resize', fit); fit();
+
+let G;
+function newGame(questions){
+  const q = (questions || DEFAULT_Q).slice();
+  for(let i=q.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [q[i],q[j]] = [q[j],q[i]]; }
+  return { questions: (questions || DEFAULT_Q).slice(), sectors: ORDER.map((p,i) => ({p, q:q[i]})) };
+}
+function load(){ try{ const v = JSON.parse(localStorage.getItem(KEY)); if(v && Array.isArray(v.sectors) && Array.isArray(v.questions)) return v; }catch(e){} return newGame(); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(G)); }catch(e){} }
+
+/* electric garland: sagging wire with blinking bulbs */
+{
+  const row = document.getElementById('candleRow');
+  const hooks = [-40, 280, 600, 920, 1240, 1560, 1960];
+  let d = `M${hooks[0]} 30`;
+  for(let i=1;i<hooks.length;i++){ const x0 = hooks[i-1], x1 = hooks[i], mx = (x0+x1)/2; d += ` Q${mx} 150 ${x1} 30`; }
+  row.innerHTML = `<path id="wire" d="${d}" fill="none" stroke="#1F3D2E" stroke-width="5" stroke-linecap="round"/>`;
+  const wire = document.getElementById('wire'), L = wire.getTotalLength();
+  const cols = ['#D7263D','#F2A33A','#1F7A4D','#3A7BD5','#FCE3A8'];
+  let bulbs = '';
+  const n = 42;
+  for(let i=1;i<n;i++){
+    const p = wire.getPointAtLength(L*i/n), q = wire.getPointAtLength(Math.min(L, L*i/n + 1));
+    const ang = Math.atan2(q.y-p.y, q.x-p.x) * 180/Math.PI;
+    const c = cols[i % cols.length];
+    bulbs += `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${ang.toFixed(1)})">
+      <rect x="-7" y="2" width="14" height="14" rx="3" fill="#2E3B33"/>
+      <path class="bulb b${i%2}" d="M0 14c13 6 17 22 12 34c-3 8-9 12-12 12s-9-4-12-12c-5-12-1-28 12-34z" fill="${c}"/>
+      <path d="M-5 26c-2 6-2 12 0 16" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round" class="b${i%2}"/>
+    </g>`;
+  }
+  row.insertAdjacentHTML('beforeend', bulbs);
+}
+
+/* wheel */
+const rad = d => (d - 90) * Math.PI / 180;
+const pt = (r, d) => [ +(r*Math.cos(rad(d))).toFixed(1), +(r*Math.sin(rad(d))).toFixed(1) ];
+const fills = ['#FCF8EE','#E7F3EC'];
+const rot = document.getElementById('rot'), hub = document.getElementById('hub'), pointer = document.getElementById('pointer');
+let angle = 0, spinning = false;
+
+function drawWheel(){
+  const S = G.sectors, n = S.length;
+  let svg = `<circle r="${R+18}" fill="#D7263D"/>`;
+  if(n === 0){
+    svg += `<circle r="${R}" fill="#FCF8EE"/><text y="-420" text-anchor="middle" font-family="Unbounded,sans-serif" font-weight="800" font-size="56" fill="#1F7A4D">Барлық жүлделер берілді!</text>`;
+  } else {
+    const A = 360 / n;
+    S.forEach((s, i) => {
+      const a0 = i*A, a1 = a0 + A, mid = a0 + A/2, pr = PRIZES[s.p];
+      const [x0,y0] = pt(R,a0), [x1,y1] = pt(R,a1);
+      svg += n === 1 ? `<circle r="${R}" fill="${fills[0]}"/>` : `<path d="M0 0 L${x0} ${y0} A${R} ${R} 0 ${A>180?1:0} 1 ${x1} ${y1} Z" fill="${fills[i%2]}" stroke="#D7263D" stroke-width="6"/>`;
+      const r0 = 510, arc = Math.min(2*Math.PI*r0*A/360, 1200);
+      const w = pr.egg ? Math.min(150, arc*0.5) : Math.min(330, arc*0.82);
+      const h = pr.egg ? w*1.28 : w*0.37;
+      svg += `<g transform="rotate(${mid})"><image href="${pr.img}" x="${(-w/2).toFixed(1)}" y="${(-r0 - h/2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet"/></g>`;
+    });
+  }
+  for(let i=0;i<48;i++){ const [x,y] = pt(R+4, i*7.5); svg += `<circle cx="${x}" cy="${y}" r="7" fill="${i%2?'#FCF8EE':'#F2A33A'}"/>`; }
+  rot.innerHTML = svg;
+  rot.setAttribute('transform', `rotate(${angle})`);
+  hub.disabled = n === 0;
+  hub.textContent = n === 0 ? 'Аяқталды' : 'Айналдыру';
+  drawLeft();
+}
+function drawLeft(){
+  const total = [0,0,0,0]; ORDER.forEach(p => total[p]++);
+  const left = [0,0,0,0]; G.sectors.forEach(s => left[s.p]++);
+  document.getElementById('left').innerHTML = [1,2,3,0].map(p => `<li class="${left[p]?'':'out'}"><img src="${PRIZES[p].img}" alt="">${PRIZES[p].name.replace('Kinder ','')}<b>${left[p]}</b></li>`).join('');
+}
+
+/* sound */
+let ac = null, soundOn = true;
+const ctx = () => (ac = ac || new (window.AudioContext||window.webkitAudioContext)());
+const tickSnd = () => { if(!soundOn) return; try{ const a = ctx(), o = a.createOscillator(), g = a.createGain(); o.type='square'; o.frequency.value=900; g.gain.setValueAtTime(.06, a.currentTime); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime+.05); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+.06);}catch(e){} };
+const winSnd = () => { if(!soundOn) return; try{ const a = ctx(); [523,659,784,1047].forEach((f,i)=>{ const o=a.createOscillator(), g=a.createGain(); o.frequency.value=f; o.type='triangle'; const t=a.currentTime+i*.12; g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.0001,t+.35); o.connect(g).connect(a.destination); o.start(t); o.stop(t+.4); }); }catch(e){} };
+document.getElementById('btnSound').onclick = (e) => { soundOn = !soundOn; e.currentTarget.style.opacity = soundOn ? 1 : .45; };
+
+/* spin */
+let curIdx = -1;
+function spin(){
+  const n = G.sectors.length;
+  if(spinning || n === 0) return; spinning = true; hub.disabled = true;
+  const A = 360 / n, k = Math.floor(Math.random() * n);
+  const mid = k*A + A/2 + (Math.random()-.5) * A * .6;
+  const cur = ((angle % 360) + 360) % 360;
+  const target = angle + 360*6 + (((360 - mid - cur) % 360) + 360) % 360;
+  const start = angle, dur = 6200, t0 = performance.now();
+  const segAt = a => Math.floor(((((360 - a) % 360) + 360) % 360) / A);
+  let lastSeg = segAt(start);
+  const ease = t => 1 - Math.pow(1 - t, 4);
+  function step(now){
+    const t = Math.min(1, (now - t0) / dur);
+    angle = start + (target - start) * ease(t);
+    rot.setAttribute('transform', `rotate(${angle})`);
+    const seg = segAt(angle);
+    if(seg !== lastSeg){ lastSeg = seg; tickSnd(); pointer.classList.remove('wiggle'); void pointer.offsetWidth; pointer.classList.add('wiggle'); }
+    if(t < 1) requestAnimationFrame(step); else done(k);
+  }
+  requestAnimationFrame(step);
+}
+function done(k){
+  spinning = false; hub.disabled = false; curIdx = k;
+  const s = G.sectors[k], p = PRIZES[s.p];
+  document.getElementById('pimg').src = p.img;
+  document.getElementById('pimg').alt = p.name;
+  document.getElementById('pname').textContent = p.name;
+  document.getElementById('qtext').textContent = s.q;
+  const ov = document.getElementById('overlay');
+  ov.querySelectorAll('.conf').forEach(c => c.remove());
+  const cols = ['#D7263D','#1F7A4D','#F2A33A','#FCF8EE'];
+  for(let i=0;i<60;i++){ const c = document.createElement('div'); c.className='conf'; c.style.left = Math.random()*1920+'px'; c.style.background = cols[i%4]; c.style.animationDuration = (2.2+Math.random()*2)+'s'; c.style.animationDelay = (Math.random()*.6)+'s'; ov.appendChild(c); }
+  ov.classList.add('show'); winSnd();
+}
+const closeCard = () => document.getElementById('overlay').classList.remove('show');
+hub.onclick = spin;
+document.getElementById('give').onclick = () => {
+  if(curIdx >= 0){
+    G.sectors.splice(curIdx, 1);
+    curIdx = -1; save(); drawWheel();
+  }
+  closeCard();
+};
+document.getElementById('close').onclick = closeCard;
+document.getElementById('btnFull').onclick = () => { try{ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }catch(e){} };
+let armed = false;
+document.getElementById('btnReset').onclick = (e) => {
+  const b = e.currentTarget;
+  if(!armed){ armed = true; b.classList.add('armed'); b.textContent = 'Растау үшін тағы басыңыз'; setTimeout(() => { armed = false; b.classList.remove('armed'); b.textContent = 'Қайта бастау'; }, 3000); return; }
+  armed = false; b.classList.remove('armed'); b.textContent = 'Қайта бастау';
+  G = newGame(G.questions); angle = 0; save(); drawWheel(); setEl.classList.remove('show');
+};
+/* edit questions */
+const setEl = document.getElementById('settings');
+document.getElementById('btnSet').onclick = () => {
+  document.getElementById('qlist').innerHTML = G.questions.map((q,i) => `<label class="qi">${i+1}.<input type="text" id="q${i}" value="${q.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}"></label>`).join('');
+  setEl.classList.add('show');
+};
+document.getElementById('cancelQ').onclick = () => setEl.classList.remove('show');
+document.getElementById('saveQ').onclick = () => {
+  const qs = G.questions.map((q,i) => document.getElementById('q'+i).value.trim() || q);
+  G = newGame(qs); angle = 0; save(); drawWheel(); setEl.classList.remove('show');
+};
+
+G = load(); drawWheel();
+}
+</script>
+</body>
+</html>
