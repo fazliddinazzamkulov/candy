@@ -151,7 +151,7 @@ const DEFAULT_Q = [
   'Сыныпта кім құпия сақтай алмайды?',
   'Мектептегі ең әдемі жер қай жер?',
   'Қай әнді естігенде билегің келеді?',
-  'Бір ай бойы телефонсыз ба, әлде интернетсіз бе?'
+  'Аяз Ата болсаң, сыныптастарыңа не сыйлар едің?'
 ];
 const KEY = 'candycup-wheel-v2';
 const R = 700;
@@ -165,7 +165,13 @@ function newGame(questions){
   for(let i=q.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [q[i],q[j]] = [q[j],q[i]]; }
   return { questions: (questions || DEFAULT_Q).slice(), sectors: ORDER.map((p,i) => ({p, q:q[i]})) };
 }
-function load(){ try{ const v = JSON.parse(localStorage.getItem(KEY)); if(v && Array.isArray(v.sectors) && Array.isArray(v.questions)) return v; }catch(e){} return newGame(); }
+function load(){ try{ const v = JSON.parse(localStorage.getItem(KEY)); if(v && Array.isArray(v.sectors) && Array.isArray(v.questions)){
+    /* a game saved earlier in this browser still holds the replaced question */
+    const was = 'Бір ай бойы телефонсыз ба, әлде интернетсіз бе?', now = 'Аяз Ата болсаң, сыныптастарыңа не сыйлар едің?';
+    v.questions = v.questions.map(q => q === was ? now : q);
+    v.sectors.forEach(x => { if(x.q === was) x.q = now; });
+    return v;
+  } }catch(e){} return newGame(); }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(G)); }catch(e){} }
 
 /* electric garland: sagging wire with blinking bulbs */
