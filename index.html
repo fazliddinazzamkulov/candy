@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Candy Cup 2027 — Тәтті барабан</title>
-<meta name="claude:search" content="A 16:9 New Year prize wheel for a classroom interactive board, in Kazakh. A large half-circle drum rises from the bottom of the screen with chocolate prizes on its sectors; tapping the center spins it, a pointer picks the prize and a big card announces it with confetti. Candles decorate the top. Like a game-show wheel of fortune.">
+<meta name="claude:search" content="A 16:9 New Year prize wheel for a classroom interactive board, in Kazakh. A large half-circle drum rises from the bottom of the screen with wrapped gifts on its sectors; tapping the center spins it, a pointer picks the prize and a big card announces it with confetti. Candles decorate the top. Like a game-show wheel of fortune.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -45,7 +45,7 @@ html,body{margin:0;height:100%;background:#2A1E1A;overflow:hidden;font-family:In
 .hist h2{margin:0 0 12px;font-size:24px;color:var(--muted);font-weight:600}
 .hist ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
 .hist li{font-size:22px;font-weight:700;background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 14px;display:flex;align-items:center;gap:12px}
-.hist li img{width:70px;height:40px;object-fit:contain}
+.hist li img{width:64px;height:64px;object-fit:contain}
 .hist li b{margin-left:auto;font-family:Unbounded,sans-serif;font-size:26px;color:var(--red)}
 .hist li.out{opacity:.4}
 </style>
@@ -53,7 +53,7 @@ html,body{margin:0;height:100%;background:#2A1E1A;overflow:hidden;font-family:In
   <h1>Candy Cup <span>2027</span></h1>
   <div class="tag">Тәтті барабан</div>
 </div>
-<div class="hist"><h2>Қалған жүлделер</h2><ol id="left"></ol></div>
+<div class="hist"><h2>Қалған сыйлықтар</h2><ol id="left"></ol></div>
 <div class="tools">
   <button class="icon-btn" id="btnFull" aria-label="Толық экран"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="icon-btn" id="btnSet" aria-label="Баптаулар"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>
@@ -110,7 +110,7 @@ html,body{margin:0;height:100%;background:#2A1E1A;overflow:hidden;font-family:In
     <div class="qbox" id="qbox"><div class="qlab" id="qlab">Сұрақ</div>
     <p class="q" id="qtext"></p></div>
     <div class="row">
-      <button class="btn" id="give">Жауап берді — жүлдені алады</button>
+      <button class="btn" id="give">Жауап берді — сыйлықты алады</button>
       <button class="btn ghost" id="close">Жабу</button>
     </div>
   </div>
@@ -121,7 +121,7 @@ html,body{margin:0;height:100%;background:#2A1E1A;overflow:hidden;font-family:In
     <button class="btn ghost" id="cancelQ">Жабу</button>
   </div>
   <div class="restart">
-    <div><b>Ойынды қайта бастау</b><span>Барлық 10 жүлде барабанға қайта оралады, сұрақтар араласады.</span></div>
+    <div><b>Ойынды қайта бастау</b><span>Барлық 10 сыйлық барабанға қайта оралады, сұрақтар араласады.</span></div>
     <button class="btn" id="btnReset">Қайта бастау</button>
   </div>
   <h3 style="margin:10px 0 0;font-size:28px">Сұрақтар</h3>
@@ -133,13 +133,25 @@ html,body{margin:0;height:100%;background:#2A1E1A;overflow:hidden;font-family:In
 
 <script>
 {
+/* gift illustration in four colour pairs: box, lid, ribbon, ribbon shade */
+const gift = (box, lid, rib, dark) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">
+  <rect x="26" y="92" width="148" height="100" rx="8" fill="${box}"/>
+  <rect x="86" y="92" width="28" height="100" fill="${rib}"/>
+  <rect x="26" y="92" width="148" height="10" fill="#1F1A17" opacity=".16"/>
+  <rect x="14" y="60" width="172" height="36" rx="8" fill="${lid}"/>
+  <rect x="86" y="60" width="28" height="36" fill="${rib}"/>
+  <path d="M100 58C84 14 38 0 34 28c-3 22 34 32 66 30z" fill="${rib}"/>
+  <path d="M100 58c16-44 62-58 66-30 3 22-34 32-66 30z" fill="${rib}"/>
+  <path d="M94 54C82 34 56 20 51 31c-4 11 20 21 43 23zM106 54c12-20 38-34 43-23 4 11-20 21-43 23z" fill="${dark}"/>
+  <rect x="86" y="44" width="28" height="22" rx="8" fill="${dark}"/>
+</svg>`);
 const PRIZES = [
-  {name:'Kinder Bueno', img:'bueno.webp', egg:false},
-  {name:'Kinder Chocolate', img:'stick.webp', egg:false},
-  {name:'Kinder Surprise', img:'surprise.webp', egg:true},
-  {name:'Kinder Délice', img:'delice.webp', egg:false}
+  {name:'Сыйлық', img:gift('#1F7A4D','#2A9560','#D7263D','#A81B2E')},
+  {name:'Сыйлық', img:gift('#D7263D','#E8485C','#FFC629','#D99A0B')},
+  {name:'Сыйлық', img:gift('#F2A33A','#FFBC5E','#D7263D','#A81B2E')},
+  {name:'Сыйлық', img:gift('#2F6FC4','#4C8ADB','#FFC629','#D99A0B')}
 ];
-/* 10 sectors: Chocolate x4, Surprise x2, Bueno x2, Délice x2 (same kinds never side by side) */
+/* 10 sectors, one gift and one question each; numbers are gift colours */
 const ORDER = [1,2,0,1,3,1,2,0,1,3];
 const DEFAULT_Q = [
   '1 күнге директор болсаң, ең бірінші не істер едің?',
@@ -209,7 +221,7 @@ function drawWheel(){
   const S = G.sectors, n = S.length;
   let svg = `<circle r="${R+18}" fill="#D7263D"/>`;
   if(n === 0){
-    svg += `<circle r="${R}" fill="#FCF8EE"/><text y="-420" text-anchor="middle" font-family="Unbounded,sans-serif" font-weight="800" font-size="56" fill="#1F7A4D">Барлық жүлделер берілді!</text>`;
+    svg += `<circle r="${R}" fill="#FCF8EE"/><text y="-420" text-anchor="middle" font-family="Unbounded,sans-serif" font-weight="800" font-size="56" fill="#1F7A4D">Барлық сыйлықтар берілді!</text>`;
   } else {
     const A = 360 / n;
     S.forEach((s, i) => {
@@ -217,8 +229,7 @@ function drawWheel(){
       const [x0,y0] = pt(R,a0), [x1,y1] = pt(R,a1);
       svg += n === 1 ? `<circle r="${R}" fill="${fills[0]}"/>` : `<path d="M0 0 L${x0} ${y0} A${R} ${R} 0 ${A>180?1:0} 1 ${x1} ${y1} Z" fill="${fills[i%2]}" stroke="#D7263D" stroke-width="6"/>`;
       const r0 = 510, arc = Math.min(2*Math.PI*r0*A/360, 1200);
-      const w = pr.egg ? Math.min(150, arc*0.5) : Math.min(330, arc*0.82);
-      const h = pr.egg ? w*1.28 : w*0.5;
+      const w = Math.min(230, arc*0.66), h = w;
       svg += `<g transform="rotate(${mid})"><image href="${pr.img}" x="${(-w/2).toFixed(1)}" y="${(-r0 - h/2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet"/></g>`;
     });
   }
@@ -230,9 +241,7 @@ function drawWheel(){
   drawLeft();
 }
 function drawLeft(){
-  const total = [0,0,0,0]; ORDER.forEach(p => total[p]++);
-  const left = [0,0,0,0]; G.sectors.forEach(s => left[s.p]++);
-  document.getElementById('left').innerHTML = [1,2,3,0].map(p => `<li class="${left[p]?'':'out'}"><img src="${PRIZES[p].img}" alt="">${PRIZES[p].name.replace('Kinder ','')}<b>${left[p]}</b></li>`).join('');
+  document.getElementById('left').innerHTML = `<li><img src="${PRIZES[1].img}" alt="">Сыйлық<b>${G.sectors.length}</b></li>`;
 }
 
 /* sound */
