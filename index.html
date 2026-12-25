@@ -137,9 +137,9 @@ const PRIZES = [
   {name:'Kinder Bueno', img:'bueno.webp', egg:false},
   {name:'Kinder Chocolate', img:'stick.webp', egg:false},
   {name:'Kinder Surprise', img:'surprise.webp', egg:true},
-  {name:'Kinder Country', img:'country.webp', egg:false}
+  {name:'Kinder Délice', img:'delice.webp', egg:false}
 ];
-/* 10 sectors: Chocolate x4, Surprise x2, Bueno x2, Country x2 (same kinds never side by side) */
+/* 10 sectors: Chocolate x4, Surprise x2, Bueno x2, Délice x2 (same kinds never side by side) */
 const ORDER = [1,2,0,1,3,1,2,0,1,3];
 const DEFAULT_Q = [
   '1 күнге директор болсаң, ең бірінші не істер едің?',
@@ -218,7 +218,7 @@ function drawWheel(){
       svg += n === 1 ? `<circle r="${R}" fill="${fills[0]}"/>` : `<path d="M0 0 L${x0} ${y0} A${R} ${R} 0 ${A>180?1:0} 1 ${x1} ${y1} Z" fill="${fills[i%2]}" stroke="#D7263D" stroke-width="6"/>`;
       const r0 = 510, arc = Math.min(2*Math.PI*r0*A/360, 1200);
       const w = pr.egg ? Math.min(150, arc*0.5) : Math.min(330, arc*0.82);
-      const h = pr.egg ? w*1.28 : w*0.37;
+      const h = pr.egg ? w*1.28 : w*0.5;
       svg += `<g transform="rotate(${mid})"><image href="${pr.img}" x="${(-w/2).toFixed(1)}" y="${(-r0 - h/2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet"/></g>`;
     });
   }
